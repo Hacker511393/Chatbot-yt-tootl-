@@ -1,0 +1,898 @@
+--- youtube-description-generator.html (原始)
+
+
++++ youtube-description-generator.html (修改后)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Description Generator - Prompt Minds</title>
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #FF0000;
+            --secondary-color: #282828;
+            --accent-color: #3EA6FF;
+            --text-light: #FFFFFF;
+            --text-dark: #0F0F0F;
+            --bg-dark: #0F0F0F;
+            --bg-card: #1E1E1E;
+            --bg-hover: #2D2D2D;
+            --border-color: #3D3D3D;
+            --success-color: #2BA640;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--secondary-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-color), #CC0000);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Navigation */
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.2);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #CC0000);
+            color: var(--text-light);
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 0, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-light);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-copy {
+            background: var(--success-color);
+            color: var(--text-light);
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-copy:hover {
+            background: #258a36;
+            transform: translateY(-2px);
+        }
+
+        /* Output Section */
+        .output-section {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .output-section.active {
+            display: block;
+        }
+
+        .description-output {
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Timestamp Preview */
+        .timestamp-preview {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--accent-color);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature-item {
+            background: var(--bg-dark);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-item span {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--secondary-color);
+            padding: 2rem;
+            margin-top: 3rem;
+            text-align: center;
+            border-top: 2px solid var(--primary-color);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .social-icons a {
+            color: var(--text-light);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+                margin: 1rem auto;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .card h2 {
+                font-size: 1.5rem;
+            }
+
+            .output-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 1.2rem;
+            }
+
+            .logo-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 1.2rem;
+            }
+
+            .card {
+                padding: 1rem;
+                border-radius: 12px;
+            }
+
+            .form-group input,
+            .form-group textarea,
+            .form-group select {
+                padding: 0.75rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                max-width: 800px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-color);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success-color);
+            color: var(--text-light);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🎬</div>
+            <h1>YouTube Description Generator</h1>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#generator">Generator</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Input Section -->
+        <div class="card" id="generator">
+            <h2>📝 Create Your Description</h2>
+            <form id="descriptionForm">
+                <div class="form-group">
+                    <label for="videoTitle">🎯 Video Title</label>
+                    <input
+                        type="text"
+                        id="videoTitle"
+                        placeholder="Enter your video title..."
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="videoLength">⏱️ Video Length</label>
+                    <select id="videoLength" required>
+                        <option value="">Select video duration...</option>
+                        <option value="short">&lt; 1 minute (Short)</option>
+                        <option value="1-5">1-5 minutes</option>
+                        <option value="5-10">5-10 minutes</option>
+                        <option value="10-15">10-15 minutes</option>
+                        <option value="15-30">15-30 minutes</option>
+                        <option value="30+">30+ minutes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="videoDescription">📄 Video Description/Key Points (Optional)</label>
+                    <textarea
+                        id="videoDescription"
+                        placeholder="Briefly describe what your video is about or list key points..."
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="targetAudience">👥 Target Audience (Optional)</label>
+                    <input
+                        type="text"
+                        id="targetAudience"
+                        placeholder="e.g., beginners, professionals, students..."
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="keywords">🔑 Keywords (Optional)</label>
+                    <input
+                        type="text"
+                        id="keywords"
+                        placeholder="Enter keywords separated by commas..."
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    ✨ Generate SEO-Friendly Description
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading Section -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Generating your SEO-optimized description...</p>
+        </div>
+
+        <!-- Output Section -->
+        <div class="card output-section" id="outputSection">
+            <h2>🎉 Your Generated Description</h2>
+            <div class="description-output" id="descriptionOutput"></div>
+            <div class="output-actions">
+                <button class="btn btn-copy" id="copyBtn">
+                    📋 Copy to Clipboard
+                </button>
+                <button class="btn btn-secondary" id="regenerateBtn">
+                    🔄 Regenerate
+                </button>
+                <button class="btn btn-secondary" id="newDescriptionBtn">
+                    ➕ Create New
+                </button>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span>🔍</span>
+                    <p>SEO Optimized</p>
+                </div>
+                <div class="feature-item">
+                    <span>⏰</span>
+                    <p>Auto Timestamps</p>
+                </div>
+                <div class="feature-item">
+                    <span>#️⃣</span>
+                    <p>Relevant Hashtags</p>
+                </div>
+                <div class="feature-item">
+                    <span>😊</span>
+                    <p>Engaging Emojis</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <div class="footer-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="#terms">Terms of Service</a>
+        </div>
+        <div class="social-icons">
+            <a href="#" title="Facebook">📘</a>
+            <a href="#" title="Twitter">🐦</a>
+            <a href="#" title="LinkedIn">💼</a>
+            <a href="#" title="Instagram">📷</a>
+            <a href="#" title="YouTube">🎬</a>
+        </div>
+        <p style="margin-top: 1.5rem; color: #888;">&copy; 2025 Prompt Minds. All rights reserved.</p>
+        <p style="color: #666; font-size: 0.85rem; margin-top: 0.5rem;">
+            Powered by AI • Made with ❤️ for Content Creators
+        </p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        ✅ Copied to clipboard!
+    </div>
+
+    <script>
+        // DOM Elements
+        const descriptionForm = document.getElementById('descriptionForm');
+        const loadingSection = document.getElementById('loading');
+        const outputSection = document.getElementById('outputSection');
+        const descriptionOutput = document.getElementById('descriptionOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const regenerateBtn = document.getElementById('regenerateBtn');
+        const newDescriptionBtn = document.getElementById('newDescriptionBtn');
+        const toast = document.getElementById('toast');
+
+        // Store generated description
+        let currentDescription = '';
+
+        // Form Submission
+        descriptionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const videoTitle = document.getElementById('videoTitle').value.trim();
+            const videoLength = document.getElementById('videoLength').value;
+            const videoDescription = document.getElementById('videoDescription').value.trim();
+            const targetAudience = document.getElementById('targetAudience').value.trim();
+            const keywords = document.getElementById('keywords').value.trim();
+
+            if (!videoTitle || !videoLength) {
+                showToast('⚠️ Please fill in all required fields!', 'error');
+                return;
+            }
+
+            // Show loading
+            loadingSection.classList.add('active');
+            outputSection.classList.remove('active');
+
+            try {
+                // Generate description using AI
+                const description = await generateDescription({
+                    title: videoTitle,
+                    length: videoLength,
+                    description: videoDescription,
+                    audience: targetAudience,
+                    keywords: keywords
+                });
+
+                currentDescription = description;
+                descriptionOutput.textContent = description;
+
+                // Hide loading, show output
+                loadingSection.classList.remove('active');
+                outputSection.classList.add('active');
+
+                // Scroll to output
+                outputSection.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                console.error('Error generating description:', error);
+                loadingSection.classList.remove('active');
+                showToast('❌ Error generating description. Please try again.', 'error');
+            }
+        });
+
+        // Generate Description Function
+        async function generateDescription(data) {
+            // ⚠️ SECURITY NOTE: In production, this API call should be made from a backend server
+            // Never expose API keys in client-side code
+
+            const prompt = `Create a YouTube video description with the following requirements:
+
+Video Title: "${data.title}"
+Video Length Category: ${data.length}
+Additional Info: ${data.description || 'Not provided'}
+Target Audience: ${data.audience || 'General audience'}
+Keywords: ${data.keywords || 'Auto-generate relevant keywords'}
+
+Please create:
+1. An engaging opening paragraph with emojis (2-3 sentences)
+2. Key points/timestamps section (generate 3-5 logical timestamps based on video length)
+3. Search queries section with 5-7 related search terms
+4. Call-to-action (subscribe, like, comment)
+5. 10-15 relevant hashtags
+
+Make it SEO-friendly, engaging, and include appropriate emojis throughout. Format it cleanly for YouTube.`;
+
+            // Simulated API call (replace with actual API integration)
+            // IMPORTANT: Implement this on your backend server for security
+            return await simulateAIGeneration(prompt, data);
+        }
+
+        // Simulate AI Generation (Replace with actual API call)
+        async function simulateAIGeneration(prompt, data) {
+            // This is a template-based generation for demonstration
+            // Replace this with actual API call to your backend
+
+            const timestamps = generateTimestamps(data.length);
+            const hashtags = generateHashtags(data.title, data.keywords);
+            const searchQueries = generateSearchQueries(data.title);
+
+            const description = `🎬 ${data.title.toUpperCase()} 🎬
+
+🌟 Welcome to another amazing video! In this content, we dive deep into everything you need to know about ${data.title.toLowerCase()}. Whether you're a beginner or looking to enhance your knowledge, this video has something valuable for everyone! 👍
+
+━━━━━━━━━━━━━━━━━━━━━━━
+
+⏰ TIMESTAMPS:
+${timestamps}
+
+━━━━━━━━━━━━━━━━━━━━━━━
+
+🔍 RELATED SEARCH QUERIES:
+${searchQueries}
+
+━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 What you'll learn in this video:
+✅ Comprehensive guide on ${data.title.toLowerCase()}
+✅ Practical tips and tricks
+✅ Step-by-step instructions
+✅ Common mistakes to avoid
+✅ Pro insights and recommendations
+
+━━━━━━━━━━━━━━━━━━━━━━━
+
+👥 Don't forget to:
+👍 LIKE this video if you found it helpful!
+💬 COMMENT below with your thoughts and questions
+🔔 SUBSCRIBE and hit the bell icon for more content
+📢 SHARE with friends who might benefit!
+
+━━━━━━━━━━━━━━━━━━━━━━━
+
+📌 About This Channel:
+We create high-quality content to help you learn and grow. Join our community of learners and enthusiasts! 🚀
+
+━━━━━━━━━━━━━━━━━━━━━━━
+
+${hashtags}
+
+━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ Disclaimer: This video is for educational purposes. Always do your own research and consult professionals when needed.
+
+📧 Business Inquiries: contact@promptminds.com
+🌐 Website: www.promptminds.com
+
+Thanks for watching! See you in the next video! 🎉✨`;
+
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            return description;
+        }
+
+        // Generate Timestamps based on video length
+        function generateTimestamps(length) {
+            const timestampMap = {
+                'short': ['0:00 Intro', '0:15 Main Content', '0:45 Conclusion'],
+                '1-5': ['0:00 Introduction', '0:30 Key Point 1', '1:30 Key Point 2', '2:30 Key Point 3', '3:30 Conclusion'],
+                '5-10': ['0:00 Introduction', '1:00 Overview', '2:30 Main Topic Part 1', '4:30 Main Topic Part 2', '6:30 Practical Examples', '8:00 Summary & Conclusion'],
+                '10-15': ['0:00 Welcome & Introduction', '1:30 Background Information', '3:30 Core Concept Explanation', '6:00 Step-by-Step Guide', '9:00 Advanced Tips', '11:30 Common Mistakes', '13:00 Final Thoughts'],
+                '15-30': ['0:00 Introduction', '2:00 Getting Started', '5:00 Fundamentals', '8:00 Intermediate Techniques', '12:00 Advanced Strategies', '16:00 Real-World Examples', '20:00 Q&A Session', '24:00 Bonus Content', '27:00 Wrap-up'],
+                '30+': ['0:00 Introduction', '3:00 Foundation Concepts', '7:00 Detailed Analysis', '12:00 Practical Application', '18:00 Case Studies', '24:00 Expert Tips', '28:00 Community Questions', '32:00 Advanced Topics', '36:00 Conclusion']
+            };
+
+            return timestampMap[length] || timestampMap['5-10'];
+        }
+
+        // Generate Hashtags
+        function generateHashtags(title, keywords) {
+            const baseHashtags = [
+                '#YouTube', '#Tutorial', '#HowTo', '#Learn', '#Education',
+                '#Tips', '#Guide', '#Explained', '#BeginnerFriendly', '#ProTips'
+            ];
+
+            const titleWords = title.toLowerCase().split(' ').slice(0, 3);
+            const customHashtags = titleWords.map(word => `#${word.replace(/[^a-z0-9]/gi, '')}`);
+
+            const keywordHashtags = keywords
+                ? keywords.split(',').slice(0, 5).map(k => `#${k.trim().replace(/[^a-z0-9]/gi, '')}`)
+                : [];
+
+            return [...customHashtags, ...keywordHashtags, ...baseHashtags].join('\n');
+        }
+
+        // Generate Search Queries
+        function generateSearchQueries(title) {
+            const queries = [
+                `how to ${title.toLowerCase()}`,
+                `${title.toLowerCase()} tutorial`,
+                `${title.toLowerCase()} for beginners`,
+                `best ${title.toLowerCase()} guide`,
+                `${title.toLowerCase()} explained`,
+                `${title.toLowerCase()} tips and tricks`,
+                `learn ${title.toLowerCase()} fast`
+            ];
+
+            return queries.map((q, i) => `${i + 1}. ${q}`).join('\n');
+        }
+
+        // Copy to Clipboard
+        copyBtn.addEventListener('click', () => {
+            if (currentDescription) {
+                navigator.clipboard.writeText(currentDescription).then(() => {
+                    showToast();
+                }).catch(err => {
+                    console.error('Failed to copy:', err);
+                    showToast('❌ Failed to copy', 'error');
+                });
+            }
+        });
+
+        // Regenerate
+        regenerateBtn.addEventListener('click', () => {
+            descriptionForm.dispatchEvent(new Event('submit'));
+        });
+
+        // New Description
+        newDescriptionBtn.addEventListener('click', () => {
+            outputSection.classList.remove('active');
+            descriptionForm.reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Toast Notification
+        function showToast(message = '✅ Copied to clipboard!', type = 'success') {
+            toast.textContent = message;
+            toast.style.background = type === 'error' ? '#dc3545' : '#2BA640';
+            toast.classList.add('active');
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Add animation to cards on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Input validation feedback
+        document.querySelectorAll('input, textarea, select').forEach(input => {
+            input.addEventListener('invalid', () => {
+                input.style.borderColor = '#dc3545';
+            });
+
+            input.addEventListener('input', () => {
+                input.style.borderColor = '';
+            });
+        });
+    </script>
+</body>
+</html>
